@@ -11,6 +11,7 @@ Mỗi lượt gửi yêu cầu cho agent (phần A, B, C) ghi một dòng; cột
 | Lượt | Phần | Commit trước khi giao | Chế độ | Tệp agent đổi | Kết quả npm test | Quyết định | Lý do và bằng chứng |
 |---|---|---|---|---|---|---|---|
 | 1 | A | 59374ea | Codex tự động (Auto), không phải Claude Code | src/filters.js | tests 14, pass 7, fail 7 | Giữ | Diff chỉ thay thân filterByStatus; 3 test A qua. node -e kiểm ' Done ' ra T3, status thiếu/null/số/lạ trả mảng mới, done chỉ nhận true; đầu vào đóng băng vẫn chạy. |
+| 2 | B | 81433f4 | Codex tự động (Auto), không phải Claude Code | src/report.js | tests 14, pass 9, fail 5 | Giữ | Diff chỉ thay thân countOverdueByAssignee. node -e kiểm 09:00 ngày 7 và 00:30 ngày 8 tại Asia/Ho_Chi_Minh, UTC, America/Los_Angeles, Pacific/Kiritimati đều đúng; now sai ném đúng lỗi; tên Nam có khoảng trắng, tên trống, __proto__, done chuỗi/số, hạn trống và dữ liệu đóng băng đều qua. |
 
 ## Yêu cầu đã gửi
 
@@ -27,3 +28,12 @@ status bỏ khoảng trắng hai đầu, không phân biệt chữ hoa chữ th�
 Luôn trả một mảng mới, giữ thứ tự của danh sách.
 
 Quy ước chung của cả bốn phần. Một việc đã xong khi và chỉ khi done === true; mọi giá trị khác (false, không có trường done, chuỗi 'false', số 1) là chưa xong. Không hàm nào được đổi danh sách hay việc truyền vào.
+
+### Lượt 2
+
+Phần B. Việc quá hạn theo người phụ trách
+Mức AI: AI-2. Tệp được sửa: src/report.js.
+Hàm countOverdueByAssignee(tasks, now) trả một đối tượng: khóa là tên người phụ trách, giá trị là số việc quá hạn của người đó tại thời điểm now. Chỉ có người có ít nhất 1 việc quá hạn; không ai thì trả {}.
+Việc quá hạn là việc chưa xong và có hạn (due, dạng YYYY-MM-DD) trước ngày của now theo giờ máy. Việc có hạn đúng ngày hôm nay chưa quá hạn. Hạn trống (null, chuỗi rỗng, không có trường due) không tính.
+Tên người bỏ khoảng trắng hai đầu; trống hoặc không có (null, chuỗi rỗng, không có trường assignee) thì ghi là 'Chưa giao'.
+Dùng đúng thời điểm now được truyền vào, cho kết quả đúng ở mọi múi giờ của máy. now không phải một ngày giờ hợp lệ thì ném lỗi Error với thông báo Thời điểm không hợp lệ.
