@@ -12,6 +12,7 @@ Mỗi lượt gửi yêu cầu cho agent (phần A, B, C) ghi một dòng; cột
 |---|---|---|---|---|---|---|---|
 | 1 | A | 59374ea | Codex tự động (Auto), không phải Claude Code | src/filters.js | tests 14, pass 7, fail 7 | Giữ | Diff chỉ thay thân filterByStatus; 3 test A qua. node -e kiểm ' Done ' ra T3, status thiếu/null/số/lạ trả mảng mới, done chỉ nhận true; đầu vào đóng băng vẫn chạy. |
 | 2 | B | 81433f4 | Codex tự động (Auto), không phải Claude Code | src/report.js | tests 14, pass 9, fail 5 | Giữ | Diff chỉ thay thân countOverdueByAssignee. node -e kiểm 09:00 ngày 7 và 00:30 ngày 8 tại Asia/Ho_Chi_Minh, UTC, America/Los_Angeles, Pacific/Kiritimati đều đúng; now sai ném đúng lỗi; tên Nam có khoảng trắng, tên trống, __proto__, done chuỗi/số, hạn trống và dữ liệu đóng băng đều qua. |
+| 3 | C | ca7daf1 | Codex tự động (Auto), không phải Claude Code | src/tasks.js | tests 14, pass 12, fail 2 | Giữ | Diff chỉ thay thân renameTask. node -e kiểm null/undefined/số/đối tượng/chuỗi trắng ném đúng lỗi, biên 60/61 ký tự sau trim, mã T9, các trường còn lại và đầu vào đóng băng không đổi đều qua. Chưa làm D theo yêu cầu AI-0. |
 
 ## Yêu cầu đã gửi
 
@@ -37,3 +38,14 @@ Hàm countOverdueByAssignee(tasks, now) trả một đối tượng: khóa là t
 Việc quá hạn là việc chưa xong và có hạn (due, dạng YYYY-MM-DD) trước ngày của now theo giờ máy. Việc có hạn đúng ngày hôm nay chưa quá hạn. Hạn trống (null, chuỗi rỗng, không có trường due) không tính.
 Tên người bỏ khoảng trắng hai đầu; trống hoặc không có (null, chuỗi rỗng, không có trường assignee) thì ghi là 'Chưa giao'.
 Dùng đúng thời điểm now được truyền vào, cho kết quả đúng ở mọi múi giờ của máy. now không phải một ngày giờ hợp lệ thì ném lỗi Error với thông báo Thời điểm không hợp lệ.
+
+### Lượt 3
+
+Phần C. Đổi tên việc có kiểm tra dữ liệu nhập
+Mức AI: AI-2. Tệp được sửa: src/tasks.js.
+Hàm renameTask(list, id, newTitle) trả danh sách mới, trong đó việc có mã id mang tiêu đề mới đã bỏ khoảng trắng hai đầu; các trường khác của việc đó và các việc khác giữ nguyên.
+Ném lỗi Error với đúng thông báo, danh sách gốc vẫn không đổi:
+Khi	Thông báo
+newTitle không phải chuỗi, hoặc rỗng sau khi bỏ khoảng trắng hai đầu	Tiêu đề phải là chuỗi khác rỗng
+Dài hơn 60 ký tự sau khi bỏ khoảng trắng hai đầu	Tiêu đề tối đa 60 ký tự
+Không có việc mã id	Không có việc T9 (chữ Không có việc, một khoảng trắng, rồi mã)
